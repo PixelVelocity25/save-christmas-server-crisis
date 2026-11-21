@@ -1,0 +1,42 @@
+# Compiled objects and binaries
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+
+# Build folders
+build/
+bin/
+obj/
+out/
+Debug/
+Release/
+x64/
+cmake-build-*/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.ilk
+*.pdb
+*.idb
+*.tlog
+
+# VS Code / JetBrains / Code::Blocks / Dev-C++
+.vscode/
+.idea/
+*.cbp
+*.layout
+*.depend
+*.dev
+
+# OS files
+.DS_Store
+Thumbs.db
