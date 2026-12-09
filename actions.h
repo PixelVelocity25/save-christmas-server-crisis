@@ -1,5 +1,4 @@
 #pragma once
-
 #include "types.h"
 
 bool increasePower(GameState& state, int index);
