@@ -11,6 +11,7 @@ enum Difficulty {
 };
 
 struct Server {
+    // Load and durability are percentages; temperature is in degrees Celsius.
     double load;
     double temperature;
     double durability;
@@ -18,10 +19,12 @@ struct Server {
 };
 
 struct GameState {
+    // Server order: Cooling & Power, Firewall, Main Database, Sleigh Navigation.
     Server nodes[4];
 
     Difficulty difficulty;
 
+    // Recovery is a percentage. All clock and timer values are real seconds.
     double recoveryProgress;
     double elapsedSeconds;
     double durationSeconds;
@@ -40,9 +43,9 @@ struct GameState {
     bool portLocked;
 
     std::string recoveryCode;
-    std::vector<std::string> eventLog; // A list that grows as events happen.
+    std::vector<std::string> eventLog;
 
-    std::mt19937 rng; // Random number generator for this game.
+    std::mt19937 rng;
 
     bool gameOver;
     bool victory;

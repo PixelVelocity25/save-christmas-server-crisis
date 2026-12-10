@@ -106,6 +106,7 @@ void regenerateActionPoints(GameState& state, double dt) {
     if (state.actionPoints < 0) {
         state.actionPoints = 0;
     }
+    // Time spent at full AP does not count toward the next recharge.
     if (state.actionPoints >= 3) {
         state.actionPoints = 3;
         state.apRechargeTimer = 0;

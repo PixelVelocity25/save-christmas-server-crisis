@@ -1,6 +1,7 @@
 #pragma once
 #include "types.h"
 
+// Actions return false and leave the state intact if they cannot be performed.
 bool increasePower(GameState& state, int index);
 bool decreasePower(GameState& state, int index);
 bool coolServer(GameState& state, int index);

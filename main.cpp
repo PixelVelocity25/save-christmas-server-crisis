@@ -8,14 +8,13 @@ int main() {
         return 1;
     }
 
-    // The UI replaces this inactive state when the player starts a game.
+    // Keep the simulation paused on the start menu until the UI creates a game.
     GameState state = {};
     state.gameOver = true;
     std::chrono::steady_clock::time_point previousTime = std::chrono::steady_clock::now();
 
     while (true) {
         std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
-        // Convert the difference between clock readings to seconds.
         std::chrono::duration<double> elapsed = currentTime - previousTime;
         previousTime = currentTime;
 

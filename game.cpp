@@ -63,7 +63,7 @@ void updateGame(GameState& state, double dt) {
         targetTime = state.durationSeconds;
     }
 
-    // Use short steps so a slow frame does not cause a large jump in the simulation.
+    // Limit each step so a slow frame still checks for overheating and failure.
     const double maxStep = 0.125;
     while (!state.gameOver && state.elapsedSeconds < targetTime) {
         double stepEnd = state.elapsedSeconds + maxStep;
@@ -74,6 +74,7 @@ void updateGame(GameState& state, double dt) {
 
         updateServers(state, step);
         state.elapsedSeconds = stepEnd;
+        // Database destruction ends the game before AP or events can change the state.
         if (state.nodes[2].durability > 0.0) {
             regenerateActionPoints(state, step);
             updateEvents(state, step);

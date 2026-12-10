@@ -2,7 +2,6 @@
 #include "utils.h"
 
 void scheduleNextEvent(GameState& state) {
-    // Pick a random delay between the two limits for this difficulty.
     std::uniform_real_distribution<double> interval(
         state.eventMinInterval,
         state.eventMaxInterval
@@ -21,7 +20,7 @@ void updateEvents(GameState& state, double dt) {
     state.nextEventTimer -= dt;
 
     while (state.nextEventTimer <= 0.0 && !state.gameOver) {
-        // Carry over the time that passed after the event was due.
+        // Count any time after this event toward the next one.
         double remainingTime = -state.nextEventTimer;
 
         generateRandomEvent(state);
