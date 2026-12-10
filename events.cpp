@@ -1,10 +1,9 @@
 #include "events.h"
-#include <random>
-#include <string>
-using namespace std;
+#include "utils.h"
 
 void scheduleNextEvent(GameState& state) {
-    uniform_real_distribution<double> interval(
+    // Pick a random delay between the two limits for this difficulty.
+    std::uniform_real_distribution<double> interval(
         state.eventMinInterval,
         state.eventMaxInterval
     );
@@ -22,6 +21,7 @@ void updateEvents(GameState& state, double dt) {
     state.nextEventTimer -= dt;
 
     while (state.nextEventTimer <= 0.0 && !state.gameOver) {
+        // Carry over the time that passed after the event was due.
         double remainingTime = -state.nextEventTimer;
 
         generateRandomEvent(state);
@@ -32,23 +32,16 @@ void updateEvents(GameState& state, double dt) {
 }
 
 void generateRandomEvent(GameState& state) {
-    uniform_int_distribution<int> eventDistribution(0, 5);
-    uniform_int_distribution<int> serverDistribution(0, 3);
+    std::uniform_int_distribution<int> eventDistribution(0, 5);
+    std::uniform_int_distribution<int> serverDistribution(0, 3);
 
     int event = eventDistribution(state.rng);
     int server = serverDistribution(state.rng);
 
     switch (event) {
     case 0:
-        if (!state.nodes[1].online ||
-            state.nodes[1].durability < 50.0) {
-
-            state.recoveryProgress -= 10.0;
-
-            if (state.recoveryProgress < 0.0) {
-                state.recoveryProgress = 0.0;
-            }
-
+        if (!state.nodes[1].online || state.nodes[1].durability < 50.0) {
+            state.recoveryProgress = clampValue(state.recoveryProgress - 10.0, 0.0, 100.0);
             state.eventLog.push_back(
                 "DDoS attack! Weak firewall allowed the attack through. Recovery progress decreased by 10%."
             );
@@ -61,44 +54,24 @@ void generateRandomEvent(GameState& state) {
         break;
 
     case 1:
-        state.nodes[server].durability -= 10.0;
-
-        if (state.nodes[server].durability < 0.0) {
-            state.nodes[server].durability = 0.0;
+    case 2: {
+        double damage = 10.0;
+        std::string message = "Server failure! One server has lost 10% durability.";
+        if (event == 2) {
+            damage = 15.0;
+            message = "Power surge! One server has lost 15% durability.";
         }
-
-        if (state.nodes[server].durability <= 0.0) {
+        state.nodes[server].durability = clampValue(state.nodes[server].durability - damage, 0.0, 100.0);
+        if (state.nodes[server].durability == 0.0) {
             state.nodes[server].online = false;
         }
-
-        state.eventLog.push_back(
-            "Server failure! One server has lost 10% durability."
-        );
+        state.eventLog.push_back(message);
         break;
-
-    case 2:
-        state.nodes[server].durability -= 15.0;
-
-        if (state.nodes[server].durability < 0.0) {
-            state.nodes[server].durability = 0.0;
-        }
-
-        if (state.nodes[server].durability <= 0.0) {
-            state.nodes[server].online = false;
-        }
-
-        state.eventLog.push_back(
-            "Power surge! One server has lost 15% durability."
-        );
-        break;
+    }
 
     case 3:
         for (int i = 0; i < 4; i++) {
-            state.nodes[i].temperature += 15.0;
-
-            if (state.nodes[i].temperature > 100.0) {
-                state.nodes[i].temperature = 100.0;
-            }
+            state.nodes[i].temperature = clampValue(state.nodes[i].temperature + 15.0, 20.0, 100.0);
         }
 
         state.eventLog.push_back(
@@ -123,11 +96,9 @@ void generateRandomEvent(GameState& state) {
 
     case 5:
         if (!state.portLocked) {
-            uniform_int_distribution<int> codeDistribution(1000, 9999);
-
+            std::uniform_int_distribution<int> codeDistribution(1000, 9999);
             int code = codeDistribution(state.rng);
-
-            state.recoveryCode = to_string(code);
+            state.recoveryCode = std::to_string(code);
             state.portLocked = true;
 
             state.eventLog.push_back(
@@ -143,7 +114,7 @@ void generateRandomEvent(GameState& state) {
     }
 }
 
-bool submitRecoveryCode(GameState& state, const string& code) {
+bool submitRecoveryCode(GameState& state, const std::string& code) {
     if (!state.portLocked) {
         return false;
     }

@@ -4,8 +4,6 @@
 #include <vector>
 #include <random>
 
-using namespace std;
-
 enum Difficulty {
     Normal,
     Overclocked,
@@ -41,10 +39,10 @@ struct GameState {
 
     bool portLocked;
 
-    string recoveryCode;
-    vector<string> eventLog;
+    std::string recoveryCode;
+    std::vector<std::string> eventLog; // A list that grows as events happen.
 
-    mt19937 rng;
+    std::mt19937 rng; // Random number generator for this game.
 
     bool gameOver;
     bool victory;

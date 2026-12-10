@@ -1,14 +1,5 @@
 #include "servers.h"
-
-double clampValue(double val, double minVal, double maxVal) {
-    if (val < minVal) {
-        return minVal;
-    }
-    if (val > maxVal) {
-        return maxVal;
-    }
-    return val;
-}
+#include "utils.h"
 
 double calculateRecoveryRate(const GameState& state) {
     // Stop progress if port is locked or Main Database (nodes[2]) is offline/destroyed
@@ -17,7 +8,7 @@ double calculateRecoveryRate(const GameState& state) {
     }
 
     // Base recovery speed (~0.55% per second at 100% load and full durability)
-    double baseSpeed = 0.55;
+    const double baseSpeed = 0.55;
     double loadFactor = state.nodes[2].load / 100.0;
     double dbHealthFactor = 0.5 + 0.5 * (state.nodes[2].durability / 100.0);
     double rate = baseSpeed * loadFactor * dbHealthFactor;
@@ -38,11 +29,11 @@ void updateServers(GameState& state, double dt) {
     }
 
     // Constants for simulation balance
-    double ambientTemp = 20.0;
-    double maxTemp = 100.0;
-    double overheatThreshold = 80.0;
-    double baseCoolingRate = 2.5;
-    double baseHeatRate = 4.5;
+    const double ambientTemp = 20.0;
+    const double maxTemp = 100.0;
+    const double overheatThreshold = 80.0;
+    const double baseCoolingRate = 2.5;
+    const double baseHeatRate = 4.5;
 
     // Check Cooling & Power (nodes[0]) status
     bool coolingMalfunction = false;
@@ -54,6 +45,8 @@ void updateServers(GameState& state, double dt) {
     if (state.nodes[0].online) {
         coolingFactor = 0.4 + 0.6 * (state.nodes[0].load / 100.0);
     }
+    double heatLoss = baseCoolingRate * coolingFactor;
+    double offlineCooling = baseCoolingRate * 1.5;
 
     // Update each of the 4 servers
     for (int i = 0; i < 4; i++) {
@@ -65,18 +58,15 @@ void updateServers(GameState& state, double dt) {
 
         if (state.nodes[i].online) {
             // Other servers heat up 2x faster if Cooling & Power is damaged/offline
-            double envMultiplier = 1.0;
+            double loadFactor = state.nodes[i].load / 100.0;
+            double heatGain = loadFactor * baseHeatRate * state.heatMultiplier;
             if (i != 0 && coolingMalfunction) {
-                envMultiplier = 2.0;
+                heatGain = heatGain * 2.0;
             }
-
-            double heatGen = (state.nodes[i].load / 100.0) * baseHeatRate * state.heatMultiplier * envMultiplier;
-            double heatLoss = baseCoolingRate * coolingFactor;
-
-            state.nodes[i].temperature += (heatGen - heatLoss) * dt;
+            state.nodes[i].temperature += (heatGain - heatLoss) * dt;
         } else {
             // Passive cooling when server is offline
-            state.nodes[i].temperature -= (baseCoolingRate * 1.5) * dt;
+            state.nodes[i].temperature -= offlineCooling * dt;
         }
 
         // Keep temperature between 20C and 100C
