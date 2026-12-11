@@ -1,8 +1,8 @@
 #include "game.h"
 
-#include "actions.h"
-#include "events.h"
-#include "servers.h"
+#include "../simulation/actions.h"
+#include "../simulation/events.h"
+#include "../simulation/servers.h"
 
 GameState initializeGame(Difficulty difficulty) {
     GameState state = {};

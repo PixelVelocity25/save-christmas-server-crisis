@@ -1,5 +1,5 @@
 #include "events.h"
-#include "utils.h"
+#include "../utils/utils.h"
 
 void scheduleNextEvent(GameState& state) {
     std::uniform_real_distribution<double> interval(

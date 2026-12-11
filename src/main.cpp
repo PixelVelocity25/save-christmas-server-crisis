@@ -1,5 +1,5 @@
-#include "game.h"
-#include "ui.h"
+#include "core/game.h"
+#include "ui/ui.h"
 
 #include <chrono>
 

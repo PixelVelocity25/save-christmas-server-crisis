@@ -1,6 +1,6 @@
 #pragma once
 
-#include "types.h"
+#include "../core/types.h"
 
 std::string getServerName(int index);
 std::string getDifficultyName(Difficulty difficulty);

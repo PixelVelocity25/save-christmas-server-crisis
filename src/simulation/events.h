@@ -1,6 +1,6 @@
 #pragma once
 
-#include "types.h"
+#include "../core/types.h"
 
 void scheduleNextEvent(GameState& state);
 void updateEvents(GameState& state, double dt);

@@ -1,5 +1,5 @@
 #include "actions.h"
-#include "utils.h"
+#include "../utils/utils.h"
 
 bool increasePower(GameState& state, int index) {
     if (state.gameOver) {
