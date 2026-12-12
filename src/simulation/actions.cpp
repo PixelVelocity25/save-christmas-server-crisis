@@ -51,7 +51,7 @@ bool coolServer(GameState& state, int index) {
         state.nodes[index].temperature <= 20) {
         return false;
     }
-    state.nodes[index].temperature = clampValue(state.nodes[index].temperature - 20, 20, 100);
+    state.nodes[index].temperature = clampValue(state.nodes[index].temperature - 35, 20, 100);
     state.actionPoints--;
 
     return true;
@@ -71,7 +71,7 @@ bool repairServer(GameState& state, int index) {
         state.nodes[index].durability >= 100) {
         return false;
     }
-    state.nodes[index].durability = clampValue(state.nodes[index].durability + 15, 0, 100);
+    state.nodes[index].durability = clampValue(state.nodes[index].durability + 20, 0, 100);
     state.actionPoints--;
 
     return true;
@@ -93,7 +93,7 @@ bool restartServer(GameState& state, int index) {
         return false;
     }
     state.nodes[index].online = true;
-    state.nodes[index].load = 0;
+    state.nodes[index].load = 50;
     state.actionPoints -= 2;
 
     return true;

@@ -17,28 +17,28 @@ GameState initializeGame(Difficulty difficulty) {
     case Overclocked:
         startingTemperature = 30.0;
         startingDurability = 95.0;
-        state.heatMultiplier = 1.15;
-        state.apRechargeInterval = 12.0;
+        state.heatMultiplier = 1.06;
+        state.apRechargeInterval = 9.5;
         state.eventMinInterval = 20.0;
         state.eventMaxInterval = 35.0;
         break;
     case Nightmare:
         startingTemperature = 40.0;
         startingDurability = 90.0;
-        state.heatMultiplier = 1.3;
-        state.apRechargeInterval = 14.0;
+        state.heatMultiplier = 1.08;
+        state.apRechargeInterval = 9.5;
         state.eventMinInterval = 15.0;
         state.eventMaxInterval = 25.0;
         break;
     default:
         state.heatMultiplier = 1.0;
-        state.apRechargeInterval = 10.0;
+        state.apRechargeInterval = 9.0;
         state.eventMinInterval = 30.0;
         state.eventMaxInterval = 50.0;
         break;
     }
 
-    const double startingLoads[4] = {70.0, 30.0, 70.0, 30.0};
+    const double startingLoads[4] = {70.0, 60.0, 70.0, 60.0};
     for (int i = 0; i < 4; i++) {
         state.nodes[i].load = startingLoads[i];
         state.nodes[i].temperature = startingTemperature;
@@ -95,7 +95,7 @@ void checkGameOver(GameState& state) {
     if (state.elapsedSeconds >= state.durationSeconds) {
         state.gameOver = true;
         state.victory = state.recoveryProgress >= 100.0 &&
-                        state.nodes[2].online && state.nodes[3].online;
+                        state.nodes[2].online && isNavigationReady(state);
     }
 }
 
