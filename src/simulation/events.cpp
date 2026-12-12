@@ -1,4 +1,6 @@
 #include "events.h"
+#include "servers.h"
+#include "../utils/messages.h"
 #include "../utils/utils.h"
 
 void scheduleNextEvent(GameState& state) {
@@ -32,49 +34,59 @@ void updateEvents(GameState& state, double dt) {
 
 void generateRandomEvent(GameState& state) {
     std::uniform_int_distribution<int> eventDistribution(0, 5);
-    std::uniform_int_distribution<int> serverDistribution(0, 3);
-
     int event = eventDistribution(state.rng);
-    int server = serverDistribution(state.rng);
 
     switch (event) {
     case 0:
-        if (!state.nodes[1].online || state.nodes[1].durability < 50.0) {
-            state.recoveryProgress = clampValue(state.recoveryProgress - 10.0, 0.0, 100.0);
-            state.eventLog.push_back(
-                "DDoS attack! Weak firewall allowed the attack through. Recovery progress decreased by 10%."
-            );
+        if (!isFirewallReady(state)) {
+            state.recoveryProgress = clampValue(state.recoveryProgress - 8.0, 0.0, 100.0);
+            state.eventLog.push_back("DDoS attack! Firewall unready. Recovery fell by 8 points.");
         }
         else {
-            state.eventLog.push_back(
-                "DDoS attack blocked by the firewall."
-            );
+            state.eventLog.push_back("Firewall blocked a DDoS attack and heated up by 12 C.");
         }
+        applyHeatSpike(state.nodes[1], 12.0);
         break;
 
     case 1:
     case 2: {
-        double damage = 10.0;
-        std::string message = "Server failure! One server has lost 10% durability.";
-        if (event == 2) {
-            damage = 15.0;
-            message = "Power surge! One server has lost 15% durability.";
+        int targets[4];
+        int targetCount = 0;
+        for (int i = 0; i < 4; ++i) {
+            if (state.nodes[i].online) {
+                targets[targetCount++] = i;
+            }
         }
-        state.nodes[server].durability = clampValue(state.nodes[server].durability - damage, 0.0, 100.0);
-        if (state.nodes[server].durability == 0.0) {
-            state.nodes[server].online = false;
+        if (targetCount == 0) {
+            break;
         }
-        state.eventLog.push_back(message);
+
+        std::uniform_int_distribution<int> targetDistribution(0, targetCount - 1);
+        int index = targets[targetDistribution(state.rng)];
+        Server& server = state.nodes[index];
+        bool surge = event == 2;
+        int damage = surge ? 15 : 10;
+        server.durability = clampValue(server.durability - damage, 0.0, 100.0);
+        if (server.durability == 0.0) {
+            server.online = false;
+            server.load = 0.0;
+        }
+        if (surge) {
+            applyHeatSpike(server, 10.0);
+        }
+        state.eventLog.push_back(std::string(surge ? "Power surge! " : "Server failure! ") +
+                                 getServerName(index) + " lost " + std::to_string(damage) +
+                                 (surge ? " durability and gained 10 C." : " durability."));
         break;
     }
 
     case 3:
-        for (int i = 0; i < 4; i++) {
-            state.nodes[i].temperature = clampValue(state.nodes[i].temperature + 15.0, 20.0, 100.0);
+        for (Server& server : state.nodes) {
+            applyHeatSpike(server, 12.0);
         }
 
         state.eventLog.push_back(
-            "Cooling system failure! All servers have increased in temperature."
+            "Cooling system failure! Online servers heated up by 12 C."
         );
         break;
 
