@@ -2,7 +2,7 @@
 
 **Team Pixel Velocity**
 
-**37 cases passed, 0 failed in the baseline run (`8d9a812`).** After fixing OBS-01 (`2b603f5`), all 14 console cases rerun passed, and the targeted repeat-input checks passed. The post-fix Release build completed without warnings or errors.
+**37 cases passed, 0 failed in the baseline run ([`8d9a812721`](https://git.codingburgas.org/VSCPI/computer-science-2026-27-9th-g-save-christmas-challenge-team-pixel-velocity/commit/8d9a8127212f36881611e74382b5baefbb10db2e)).** After fixing OBS-01 ([`2b603f5ea2`](https://git.codingburgas.org/VSCPI/computer-science-2026-27-9th-g-save-christmas-challenge-team-pixel-velocity/commit/2b603f5ea24dc843d19c61c8cde63fdeaf42bef1)), all 14 console cases rerun passed, and the targeted repeat-input checks passed. The post-fix Release build completed without warnings or errors.
 
 ## Test plan and environment
 
@@ -72,4 +72,4 @@ All cases use Normal difficulty. Server indices in the C++ tests start at zero. 
 
 | ID | Severity and status | Reproduction and observation | Tracking |
 | --- | --- | --- | --- |
-| OBS-01 | Low, fixed and verified | Start Nightmare, select Cooling & Power and send seven `-` presses in one grouped Windows event. Before the fix, the load dropped from 70% to 60%. The game now handles the first press and remembers how many presses are left. After the fix, the load reached 0%. | Fix `2b603f5` |
+| OBS-01 | Low, fixed and verified | Start Nightmare, select Cooling & Power and send seven `-` presses in one grouped Windows event. Before the fix, the load dropped from 70% to 60%. The game now handles the first press and remembers how many presses are left. After the fix, the load reached 0%. | Fix ([`2b603f5ea2`](https://git.codingburgas.org/VSCPI/computer-science-2026-27-9th-g-save-christmas-challenge-team-pixel-velocity/commit/2b603f5ea24dc843d19c61c8cde63fdeaf42bef1)) |
