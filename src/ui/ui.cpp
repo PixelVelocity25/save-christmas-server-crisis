@@ -22,6 +22,8 @@ struct Terminal {
     HANDLE output;
     DWORD inputMode;
     DWORD outputMode;
+    int repeatedKey;
+    int repeatsLeft;
 };
 
 // Save the console settings before enabling live input and ANSI output.
@@ -67,7 +69,13 @@ int terminalColumns(const Terminal& terminal) {
 }
 
 // Poll without waiting for input. Return 0 for no key or 3 for Ctrl+C or a read failure.
-int readKey(const Terminal& terminal) {
+int readKey(Terminal& terminal) {
+    // Windows can group several presses of the same key into one event.
+    if (terminal.repeatsLeft > 0) {
+        terminal.repeatsLeft--;
+        return terminal.repeatedKey;
+    }
+
     DWORD pending;
     while (true) {
         if (!GetNumberOfConsoleInputEvents(terminal.input, &pending)) {
@@ -85,6 +93,8 @@ int readKey(const Terminal& terminal) {
         if (record.EventType == KEY_EVENT && record.Event.KeyEvent.bKeyDown) {
             WCHAR ch = record.Event.KeyEvent.uChar.UnicodeChar;
             if (ch > 0 && ch < 128) {
+                terminal.repeatedKey = ch;
+                terminal.repeatsLeft = record.Event.KeyEvent.wRepeatCount - 1;
                 return ch;
             }
         }
