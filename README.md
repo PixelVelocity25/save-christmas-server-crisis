@@ -35,6 +35,18 @@ At midnight you need **100% recovery**, an **online Main Database** and **ready 
 
 Press **Enter** on the results screen to return to the menu or **Q** to quit.
 
+## Used Tools
+
+| Tool or technology | How the project uses it |
+| --- | --- |
+| C++17 and the C++ standard library | Game logic, timing, random events, and text formatting |
+| CMake 3.20 or newer | Configures the project and builds the `christmas` executable |
+| Visual Studio 2026 Community with the Desktop development with C++ workload | Provides the MSVC compiler, MSBuild, Windows SDK, and bundled CMake used for the Windows x64 build |
+| Windows Console API and ANSI escape sequences | Read live keyboard input and draw the terminal interface. The API is supplied by the Windows SDK. |
+| Git and [git.codingburgas.org](https://git.codingburgas.org/VSCPI/computer-science-2026-27-9th-g-save-christmas-challenge-team-pixel-velocity) | Track and host the source code |
+
+The game has no third-party library dependencies.
+
 ## Team Pixel Velocity
 
 | Contributor | Work in the repository |
